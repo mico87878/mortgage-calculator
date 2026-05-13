@@ -518,10 +518,10 @@
             התחייבויות קיימות (₪)
             <span class="tip-wrap">
               <i class="tip-icon">?</i>
-              <span class="tip-text">הלוואות שנשארות מעל 18 חודשים — רכב, אישי. שכירות לא נכנסת לחישוב.</span>
+              <span class="tip-text">הלוואות מעל 18 חודשים — ליסינג, הלוואת רכב, הלוואה אישית, מזונות. שכירות לא נכנסת לחישוב.</span>
             </span>
           </label>
-          <input type="text" inputmode="numeric" class="money-input" id="t1_oblig" placeholder="(הלוואות מעל 18 חודשים, ליסינג, מזונות וכו׳)" oninput="fmtMoney(this)">
+          <input type="text" inputmode="numeric" class="money-input" id="t1_oblig" placeholder="0" oninput="fmtMoney(this)">
         </div>
       </div>
 
@@ -909,7 +909,8 @@ function calc(tab) {
     let ok = true;
     if (!equity || equity <= 0)      { setErr('t1_equity','נא למלא את השדה'); ok=false; }
     if (!income || income <= 0)      { setErr('t1_income','נא להזין הכנסה חודשית'); ok=false; }
-    if (!age || age<18 || age>80)    { setErr('t1_age','נא להזין גיל תקין (18–80)'); ok=false; }
+    if (oblig >= income)             { setErr('t1_income','ההתחייבויות חייבות להיות נמוכות מההכנסה'); ok=false; }
+    if (!age || age<18 || age>80)    { setErr('t1_age','גיל הלווה מגביל את קבלת המשכנתא'); ok=false; }
     if (!ok) return;
 
     const { years, maxPeriod, ageWarn } = calcPeriod(age, yrsIn, 'e_t1_years');
@@ -926,6 +927,7 @@ function calc(tab) {
     const fp38    = Math.min(maxByEq, mm38/ltv);
     const fp33    = Math.min(maxByEq, mm33/ltv);
     const incLim  = (mm38/ltv) < maxByEq;
+    const incLim33 = (mm33/ltv) < maxByEq;
 
     const tax = taxFn(fp38);
     const c   = buildCosts(fp38, dealType, moving, extras.total);
@@ -949,13 +951,13 @@ function calc(tab) {
       ${costsCardEditable(1, c, tax, extras)}
       <div class="mort-card green anim" style="animation-delay:0.22s">
         <span class="mort-badge">מומלץ לחיות איתו</span>
-        <div class="mort-label">משכנתא מומלצת — 33% מההכנסה הפנויה</div>
+        <div class="mort-label">${incLim33 ? 'משכנתא מומלצת — 33% מההכנסה הפנויה' : 'משכנתא מומלצת — לפי ההון העצמי'}</div>
         <div class="mort-amount" id="r1_mort33">${ILS(fp33*ltv)}</div>
         <div class="mort-sub" id="r1_m33_sub">החזר חודשי: ${ILS(m33)} | ${years} שנים | ריבית ${rate}%</div>
       </div>
       <div class="mort-card amber anim" style="animation-delay:0.31s">
         <span class="mort-badge">מקסימום בנקאי</span>
-        <div class="mort-label">משכנתא מקסימלית — 38% מההכנסה הפנויה</div>
+        <div class="mort-label">${incLim ? 'משכנתא מקסימלית — 38% מההכנסה הפנויה' : 'משכנתא מקסימלית — לפי ההון העצמי'}</div>
         <div class="mort-amount" id="r1_mort38">${ILS(fp38*ltv)}</div>
         <div class="mort-sub" id="r1_m38_sub">החזר חודשי: ${ILS(m38)} | ${years} שנים | ריבית ${rate}%</div>
       </div>
@@ -980,7 +982,7 @@ function calc(tab) {
 
     let ok = true;
     if (!price || price<=0)         { setErr('t2_price','נא למלא את השדה'); ok=false; }
-    if (!age || age<18 || age>80)   { setErr('t2_age','נא להזין גיל תקין (18–80)'); ok=false; }
+    if (!age || age<18 || age>80)   { setErr('t2_age','גיל הלווה מגביל את קבלת המשכנתא'); ok=false; }
     if (!ok) return;
 
     const { years, maxPeriod, ageWarn } = calcPeriod(age, yrsIn, 'e_t2_years');
